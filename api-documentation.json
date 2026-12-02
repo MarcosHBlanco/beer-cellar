@@ -1,0 +1,352 @@
+{
+  "info": {
+    "_postman_id": "75c702ca-4e79-4ffd-b5d6-74b50f0ca78c",
+    "name": "Beer-cellar",
+    "description": "Beer Cellar API (v1). Search real breweries from Open Brewery DB, save them, rate them, and log beers with tasting notes. Set the `domain` variable to the server address (default [http://localhost:3000](http://localhost:3000)). All responses are JSON; single resources include HATEOAS links.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "43062469"
+  },
+  "item": [
+    {
+      "name": "Breweries",
+      "item": [
+        {
+          "name": "List breweries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/api/v1/breweries",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "breweries"
+              ]
+            },
+            "description": "Returns all saved breweries, sorted by name, each with links to its details and its beers. 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Open Brewery DB",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/api/v1/breweries/search?query=brassneck",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "breweries",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "brassneck",
+                  "description": "Brewery name to search for in Open Brewery DB. At least 2 characters."
+                }
+              ]
+            },
+            "description": "Searches the public Open Brewery DB API by name and returns up to 10 matches with the fields this app stores. Results are not saved. 200 on success, 400 if the query is missing or shorter than 2 characters, 502 if Open Brewery DB can't be reached."
+          },
+          "response": []
+        },
+        {
+          "name": "Get brewery",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/api/v1/breweries/:id",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "breweries",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "The brewery's ID in this database (a whole number from 1 up)."
+                }
+              ]
+            },
+            "description": "Returns one saved brewery with all its details, including the user's rating and notes. 200, 400 if the ID isn't a positive whole number, 404 if no brewery has that ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get a brewery's beers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/api/v1/breweries/:id/beers",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "breweries",
+                ":id",
+                "beers"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "The brewery's ID in this database (a whole number from 1 up)."
+                }
+              ]
+            },
+            "description": "Returns the beers logged for one brewery. An empty list means the brewery has no beers yet. 200, 400 for a bad ID, 404 if the brewery doesn't exist."
+          },
+          "response": []
+        },
+        {
+          "name": "Save brewery",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"obdb_id\": \"b1b07f1f-e574-401e-845b-73dfda5222e6\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{domain}}/api/v1/breweries",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "breweries"
+              ]
+            },
+            "description": "Saves a brewery from Open Brewery DB. Send only its obdb_id; the server looks up the details itself so only real breweries are saved. 201 with a Location header, 400 if obdb_id is missing, 404 if Open Brewery DB has no such brewery, 409 if it's already saved, 502 if Open Brewery DB can't be reached."
+          },
+          "response": []
+        },
+        {
+          "name": "Rate brewery",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"rating\": 5, \"notes\": \"Best pale ales in the city.\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{domain}}/api/v1/breweries/:id",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "breweries",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "2",
+                  "description": "The brewery's ID in this database (a whole number from 1 up)."
+                }
+              ]
+            },
+            "description": "Sets the user's rating (1 to 5) and notes for a saved brewery. Either can be null to clear it. Facts like name and city can't be changed. 200 with the updated brewery, 400 for invalid values, 404 if not found."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Beers",
+      "item": [
+        {
+          "name": "List beers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/api/v1/beers?page=0&release_type=core",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Page number, starting at 0. Each page holds 5 beers."
+                },
+                {
+                  "key": "release_type",
+                  "value": "core",
+                  "description": "Only return beers of this type: core, seasonal, limited or one-off."
+                }
+              ]
+            },
+            "description": "Returns beers 5 at a time, sorted by name, with each beer's brewery name. Filter by release_type and choose a page with page. 200 (an empty list is a valid result), 400 for an invalid page or release_type."
+          },
+          "response": []
+        },
+        {
+          "name": "Get beer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/api/v1/beers/:id",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beers",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "3",
+                  "description": "The beer's ID in this database (a whole number from 1 up)."
+                }
+              ]
+            },
+            "description": "Returns one beer with its full review and its brewery's name. 200, 400 for a bad ID, 404 if not found."
+          },
+          "response": []
+        },
+        {
+          "name": "Add beer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\t\"brewery_id\": 1,\n\t\"name\": \"Park Life Pale Ale\",\n\t\"style\": \"Pale Ale\",\n\t\"abv\": 5.0,\n\t\"release_type\": \"core\",\n\t\"aroma\": \"Citrus, light pine\",\n\t\"flavour\": \"Crisp, gentle bitterness\",\n\t\"notes\": \"Great after a long shift.\",\n\t\"score\": 4,\n\t\"malt\": 2,\n\t\"bitterness\": 3,\n\t\"hoppiness\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{domain}}/api/v1/beers",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beers"
+              ]
+            },
+            "description": "Adds a beer to a brewery. brewery_id and name are required; style, abv (0–100), release_type, aroma, flavour, notes and the 1–5 scores are optional. 201 with a Location header, 400 for invalid fields (all errors listed), 422 if the brewery doesn't exist."
+          },
+          "response": []
+        },
+        {
+          "name": "Edit beer",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\t\"brewery_id\": 2,\n\t\"name\": \"Brassneck Ale\",\n\t\"style\": \"Pale Ale\",\n\t\"abv\": 5.0,\n\t\"release_type\": \"core\",\n\t\"aroma\": \"Bready malt, light citrus\",\n\t\"flavour\": \"Balanced, clean finish\",\n\t\"notes\": \"Easy-drinking house ale.\",\n\t\"score\": 4,\n\t\"malt\": 3,\n\t\"bitterness\": 2,\n\t\"hoppiness\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{domain}}/api/v1/beers/:id",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beers",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "4",
+                  "description": "The beer's ID in this database (a whole number from 1 up)."
+                }
+              ]
+            },
+            "description": "Replaces a beer's details with the version sent; fields left out are cleared. Updates the last-edited time. 200 with the updated beer, 400 for invalid fields, 404 if not found, 422 if the brewery doesn't exist."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete beer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/api/v1/beers/:id",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beers",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "7",
+                  "description": "The beer's ID in this database (a whole number from 1 up)."
+                }
+              ]
+            },
+            "description": "Permanently deletes a beer. 204 with no body, 400 for a bad ID, 404 if not found."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "domain",
+      "value": ""
+    }
+  ]
+}
