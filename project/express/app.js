@@ -4,7 +4,7 @@ import db from "./database/db.js";
 import apiRouter from "./routes/index.js";
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 //Parse JSON request bodies (React will send JSON, not form data)
 app.use(express.json());
