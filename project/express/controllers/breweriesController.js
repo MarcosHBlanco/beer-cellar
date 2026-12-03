@@ -58,6 +58,7 @@ export async function searchBreweries(req, res) {
 
 		res.status(200).json(breweries);
 	} catch (error) {
+		console.error("Search failed:", error);
 		res.status(502).json({
 			status: 502,
 			message: "Could not reach Open Brewery DB. Please try again later.",
